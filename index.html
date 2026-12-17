@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why does popcorn pop? An arcade explainer</title>
+  <meta name="description" content="Every popcorn kernel is a sealed can of water. Heat a pan of kernels, watch the steam pressure climb inside each hull, and find out why they all pop near 180 °C, how they jump and what makes the pop.">
+  <meta property="og:title" content="Why does popcorn pop?">
+  <meta property="og:description" content="An arcade-style explainer: run the burner, pop a bag of kernels without burning it, and learn the steam, hull and starch physics behind every pop.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#14121F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the explanation</a>
+
+  <nav class="dock" aria-label="Stages">
+    <a class="dock-logo" href="#top" aria-label="Back to the top"><span class="dock-chip" aria-hidden="true"></span><span class="dock-name">POP/11</span></a>
+    <ol class="dock-stages" id="dock-stages">
+      <li><a href="#stage-1" data-stage="1"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 1, the pan: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-2" data-stage="2"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 2, inside a kernel: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-3" data-stage="3"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 3, steam pressure: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-4" data-stage="4"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 4, the foam: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-5" data-stage="5"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 5, the jump: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-6" data-stage="6"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 6, the sound: <span class="dock-state">not cleared</span></span></a></li>
+      <li><a href="#stage-7" data-stage="7"><span class="dock-icon" aria-hidden="true"></span><span class="visually-hidden">Stage 7, old maids: <span class="dock-state">not cleared</span></span></a></li>
+    </ol>
+    <p class="dock-count" aria-hidden="true"><span id="dock-n">0</span>/7</p>
+    <button type="button" class="dock-sound" id="sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 8 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h2v3H0zM2 1h1v5H2zM3 0h1v7H3z"/><path class="snd-on" fill="currentColor" d="M5 2h1v1H5zM5 4h1v1H5zM6 1h1v1H6zM6 5h1v1H6zM7 2h1v3H7z"/><path class="snd-off" fill="currentColor" d="M5 2h1v1H5zM7 2h1v1H7zM6 3h1v1H6zM5 4h1v1H5zM7 4h1v1H7z"/></svg><span class="dock-sound-label">Sound </span><span id="sound-state">Off</span></button>
+  </nav>
+
+  <header class="title" id="top">
+    <div class="title-inner">
+      <p class="title-strip"><span>Explainer 11</span><span>Kitchen physics</span><span>About 15 min</span></p>
+      <div class="title-grid">
+        <div>
+          <h1><span class="h1-line">Why does</span> <span class="h1-line">popcorn <em>pop?</em></span></h1>
+          <p class="dek">Every kernel is a sealed can of water. Heat it and the steam inside pushes harder and harder until the shell gives way. Turn up the burner below and try to pop the whole bag without burning it.</p>
+        </div>
+        <canvas class="title-art" id="title-art" width="48" height="36" role="img" aria-label="Pixel art: three kernels in a pan, with a butterfly flake and a mushroom flake popping out above them."></canvas>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================================================ STAGE 1: THE PAN -->
+    <section class="stage stage-main" id="stage-1" aria-labelledby="pan-title">
+      <figure class="cab" aria-labelledby="pan-title">
+        <div class="cab-top">
+          <h2 class="cab-title" id="pan-title"><span class="tag">Stage 1</span> The pan</h2>
+          <div class="levels" role="group" aria-label="Choose a bag of kernels">
+            <button type="button" class="pbtn pbtn-small" data-level="fresh" aria-pressed="true">Fresh</button>
+            <button type="button" class="pbtn pbtn-small" data-level="stale" aria-pressed="false">Stale</button>
+            <button type="button" class="pbtn pbtn-small" data-level="leaky" aria-pressed="false">Leaky</button>
+          </div>
+        </div>
+
+        <dl class="score" aria-label="Scoreboard">
+          <div><dt>Popped</dt><dd><span id="s-pop">0</span><small>/40</small></dd></div>
+          <div><dt id="s-raw-label">Unpopped</dt><dd id="s-raw">40</dd></div>
+          <div><dt>Burnt</dt><dd id="s-burnt">0</dd></div>
+          <div><dt>Score</dt><dd id="s-score">0</dd></div>
+          <div><dt>Hi</dt><dd id="s-hi">0</dd></div>
+          <div><dt>Time</dt><dd id="s-time">0:00</dd></div>
+        </dl>
+
+        <div class="cab-body">
+          <div class="screen">
+            <canvas id="pan" tabindex="0" role="img" aria-describedby="pan-keys" aria-label="Side view of a frying pan on a burner holding 40 popcorn kernels. Kernels glow orange as their pressure builds, pop into white flakes, and turn dark brown if they burn. One kernel is marked with brackets: its readings are in the kernel panel."></canvas>
+            <div class="screen-over" id="press-start">
+              <button type="button" class="pbtn pbtn-big" id="start-big">Press start</button>
+              <p>or turn up the burner with <kbd>+</kbd></p>
+            </div>
+            <div class="screen-over screen-result" id="result" hidden>
+              <h3 class="result-title" id="result-title" tabindex="-1">Batch served</h3>
+              <dl class="result-dl">
+                <div><dt>Popped</dt><dd id="r-pop">0</dd></div>
+                <div><dt>Old maids</dt><dd id="r-raw">0</dd></div>
+                <div><dt>Burnt</dt><dd id="r-burnt">0</dd></div>
+                <div><dt>Score</dt><dd id="r-score">0</dd></div>
+              </dl>
+              <p class="result-hi" id="r-hi" hidden>New hi score!</p>
+              <p class="result-note" id="r-note"></p>
+              <div class="result-btns">
+                <button type="button" class="pbtn" id="again">Play again</button>
+                <button type="button" class="pbtn pbtn-ghost" id="next-level">Try the stale bag</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mini" aria-hidden="true">
+            <p><span>Kernel <b id="m-id">01</b></span><span><b id="m-temp">20</b> °C</span><span>Steam <b id="m-p">0.0</b>/<b id="m-burst">8.2</b> atm</span></p>
+            <div class="gauge gauge-mini"><div class="gauge-fill" id="m-gauge"></div><div class="gauge-mark"></div></div>
+          </div>
+
+          <aside class="scanner" aria-labelledby="scan-title">
+            <p class="scan-title" id="scan-title">Kernel <span id="k-id">01</span></p>
+            <dl class="scan-dl">
+              <div><dt>Temp</dt><dd><span id="k-temp">20</span> °C</dd></div>
+              <div><dt>Steam</dt><dd><span id="k-p">0.0</span> atm</dd></div>
+              <div><dt>Bursts at</dt><dd><span id="k-burst">8.2</span> atm</dd></div>
+            </dl>
+            <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="k-gauge"></div><div class="gauge-mark"></div></div>
+            <dl class="scan-dl">
+              <div><dt>Water</dt><dd><span id="k-m">14.0</span>%</dd></div>
+              <div><dt>Hull</dt><dd id="k-hull">Tight</dd></div>
+            </dl>
+            <p class="scan-status" id="k-status">Waiting for heat</p>
+            <div class="scan-btns">
+              <button type="button" class="pbtn pbtn-small pbtn-ghost" id="k-prev" aria-label="Previous kernel">◀</button>
+              <button type="button" class="pbtn pbtn-small pbtn-ghost" id="k-next-raw">Next unpopped</button>
+              <button type="button" class="pbtn pbtn-small pbtn-ghost" id="k-next" aria-label="Next kernel">▶</button>
+            </div>
+            <p class="scan-unit">Steam: pressure of the water vapour in the hull, in atm (atmospheres; 1&nbsp;atm is the air around you).</p>
+          </aside>
+        </div>
+
+        <div class="controls">
+          <div class="burner" role="group" aria-labelledby="burner-label">
+            <p class="ctl-label" id="burner-label">Burner</p>
+            <button type="button" class="pbtn pbtn-square" id="heat-down" aria-label="Burner down">−</button>
+            <div class="heat-meter" id="heat-meter" aria-hidden="true"></div>
+            <button type="button" class="pbtn pbtn-square" id="heat-up" aria-label="Burner up">+</button>
+            <p class="burner-read"><span class="big" id="heat-n">0</span><span class="burner-target">aims pan at <span id="heat-t">20</span>&nbsp;°C</span></p>
+          </div>
+          <div class="thermo" aria-hidden="true">
+            <div class="thermo-bar" id="thermo">
+              <span class="tz tz-sweet" style="left:68%;width:11.33%"></span>
+              <span class="tz tz-smoke" style="left:86.67%;width:13.33%"></span>
+              <span class="tick tick-pop" style="left:57.33%"></span>
+              <span class="thermo-pan" id="thermo-pan" style="left:6.67%"></span>
+              <span class="thermo-k" id="thermo-k" style="left:6.67%"></span>
+            </div>
+            <div class="thermo-scale"><span style="left:0">0</span><span style="left:33.33%">100</span><span style="left:66.67%">200</span><span style="left:100%">300 °C</span></div>
+            <ul class="thermo-key">
+              <li><span class="key-pan"></span><span>Pan <b id="pan-t">20</b>&nbsp;°C</span></li>
+              <li><span class="key-k"></span><span>Marked kernel</span></li>
+              <li><span class="key-pop"></span><span>Typical kernel pops (model), <span data-calc="popTypical">172</span>&nbsp;°C</span></li>
+              <li><span class="key-sweet"></span><span>Best pan, 204–238&nbsp;°C</span></li>
+              <li><span class="key-smoke"></span><span>Smoke line, 260&nbsp;°C</span></li>
+            </ul>
+          </div>
+          <div class="run" role="group" aria-label="Game controls">
+            <button type="button" class="pbtn" id="play">Start</button>
+            <button type="button" class="pbtn pbtn-ghost" id="step">+5 s</button>
+            <button type="button" class="pbtn pbtn-hot" id="serve">Serve</button>
+            <button type="button" class="pbtn pbtn-ghost" id="reset">Reset</button>
+            <p class="lastpop">Last pop <b id="s-last">–</b></p>
+          </div>
+        </div>
+        <p class="visually-hidden" id="pan-live" aria-live="polite"></p>
+        <p class="visually-hidden" id="pan-keys">With the pan focused: up and down arrows turn the burner, left and right arrows mark another kernel, space starts or pauses, and S serves the batch.</p>
+
+        <figcaption class="cab-cap">
+          <div class="howto">
+            <p class="howto-title">How to play</p>
+            <ol>
+              <li>Press <b>Start</b> or the <b>+</b> button. The burner heats the pan, and the pan heats the kernels.</li>
+              <li>Watch the kernel in the brackets. Its pressure bar fills as it heats, and it pops when the bar reaches the line. Pick another with ◀ ▶, or tap one.</li>
+              <li>When <b>Last pop</b> reads 2 seconds or more, press <b>Serve</b>: serving 2–4 seconds after the last pop earns a 500-point timing bonus. Keep the pan under the 260&nbsp;°C smoke line or the batch burns.</li>
+              <li>Then try the <b>stale</b> and <b>leaky</b> bags.</li>
+            </ol>
+          </div>
+          <div class="simple">
+            <p><strong>Simplified:</strong> each kernel has one temperature, which creeps toward the pan's. The steam inside follows the measured vapour-pressure curve of pure water, scaled down for drier kernels by a made-up factor. Each hull bursts at its own pressure, spread so that the model matches one oven test (34% popped at 170&nbsp;°C, 96% at 180&nbsp;°C).</p>
+            <p>Every hull lets a little water out as the pressure builds, and leaky hulls lose it much faster, both at made-up rates. The way extra water softens a hull isn't modelled. Burning is a game rule: 6 seconds on a pan above 260&nbsp;°C. The clock runs at double speed.</p>
+          </div>
+        </figcaption>
+      </figure>
+
+      <div class="read lede">
+        <p>For the first half-minute of game time, nothing seems to happen. Then the kernels go off in a rush, one after another, until the pan goes quiet again.</p>
+        <p>Three things make that rush: a hull that holds in pressure, water that turns to steam, and starch that turns to foam. Each stage below takes one of them apart.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ STAGE 2: INSIDE -->
+    <section class="stage" id="stage-2" aria-labelledby="h-2">
+      <div class="read">
+        <p class="tag">Stage 2</p>
+        <h2 id="h-2">Every kernel is a sealed can of water</h2>
+        <p>A popcorn kernel has three parts. The tough outer skin is the <strong>pericarp</strong>, or hull, made of cellulose. Inside is the <strong>endosperm</strong>, a store of starch, and at one end sits the <strong>germ</strong>, the part that would grow into a new plant.</p>
+      </div>
+
+      <figure class="panel panel-split" aria-labelledby="cut-cap">
+        <canvas id="cutaway" role="img" aria-label="A popcorn kernel cut in half: a thin brown hull (1) around a large mass of starch (2) dotted with water (3), with the germ (4) at the pointed end."></canvas>
+        <ol class="cut-key">
+          <li><span class="num">1</span><span><b>Hull (pericarp).</b> About 0.16&nbsp;mm thick. Cellulose.</span></li>
+          <li><span class="num">2</span><span><b>Starch (endosperm).</b> Most of the kernel.</span></li>
+          <li><span class="num">3</span><span><b>Water.</b> About 14% of the weight, held in the starch.</span></li>
+          <li><span class="num">4</span><span><b>Germ.</b> The seed's living part.</span></li>
+        </ol>
+        <figcaption id="cut-cap">A kernel cut in half, not to scale: the real hull is about a nineteenth of the kernel's radius.</figcaption>
+      </figure>
+
+      <div class="read">
+        <p>The starch holds water: about 14% of the kernel's weight, or some 24&nbsp;mg (milligrams) in a kernel weighing about 170&nbsp;mg. That water, not the starch, is what drives the pop.</p>
+        <p>The hull is thin, about 0.16&nbsp;mm (millimetres) on a kernel about 6&nbsp;mm across, but it traps steam well. The Popcorn Board, a US industry group, says the hull is what sets popcorn apart: it is thicker than other corn's and “has just the right thickness to allow it to (eventually) burst open.”</p>
+        <p>Below 100&nbsp;°C, not much happens. Above it, water in an open pan would boil away, but inside the sealed hull it has nowhere to go. So it stays mostly liquid while the steam above it pushes harder and harder, “as in a pressure cooker,” in the words of the physicists Emmanuel Virot and Alexandre Ponomarenko.</p>
+        <p>Even just before the hull bursts, less than 1&nbsp;mg of the water has turned to steam. The rest is liquid water far hotter than it could ever get in an open pan.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ STAGE 3: STEAM -->
+    <section class="stage" id="stage-3" aria-labelledby="h-3">
+      <div class="read">
+        <p class="tag">Stage 3</p>
+        <h2 id="h-3">Steam pressure shoots up, so nearly every kernel pops near 180&nbsp;°C</h2>
+        <p>In 2015, Virot and Ponomarenko put popcorn in an oven for five minutes at a time, 10&nbsp;°C hotter each round. At 170&nbsp;°C, 17 kernels out of 50 popped. At 180&nbsp;°C, 48 out of 50 did.</p>
+        <p>Earlier studies land in the same narrow window, 177–187&nbsp;°C. Fitted to that oven test, the game's middle kernel pops at <span data-calc="popTypical">172</span>&nbsp;°C; by 180&nbsp;°C, 96% have gone. Why so sharp? It comes down to how fast steam pressure climbs as water gets hotter.</p>
+      </div>
+
+      <figure class="panel" id="curve-fig" aria-labelledby="curve-cap">
+        <div class="panel-top"><p class="panel-name">Bonus · Steam gauge</p></div>
+
+        <div class="predict" id="curve-predict">
+          <p class="predict-q" id="curve-q">In the model, a typical hull gives way when the steam inside pushes <span data-calc="burstMean">7.2</span>&nbsp;atm harder than the air outside, at about <span data-calc="popTypical">172</span>&nbsp;°C. Make the hull <strong>twice as strong</strong>. How hot must the kernel get now?</p>
+          <div class="choices" role="group" aria-labelledby="curve-q">
+            <button type="button" class="pbtn pbtn-choice" data-guess="345">About 345&nbsp;°C</button>
+            <button type="button" class="pbtn pbtn-choice" data-guess="200">About 200&nbsp;°C</button>
+            <button type="button" class="pbtn pbtn-choice" data-guess="175">About 175&nbsp;°C</button>
+          </div>
+          <button type="button" class="linkish" id="curve-skip">Skip the guess and use the gauge</button>
+        </div>
+        <p class="verdict" id="curve-verdict" aria-live="polite"></p>
+
+        <div class="chart" id="curve-chart"></div>
+        <div class="slider-row">
+          <label for="hull" class="ctl-label">Hull strength</label>
+          <input type="range" id="hull" min="3" max="20" step="0.1" value="7.2" disabled>
+          <output id="hull-out" for="hull">7.2&nbsp;atm</output>
+        </div>
+        <dl class="readouts">
+          <div><dt>Bursts when inside reaches</dt><dd><span id="c-burst">8.2</span>&nbsp;atm</dd></div>
+          <div><dt>Pops at</dt><dd><span id="c-temp">172</span>&nbsp;°C</dd></div>
+          <div><dt>Compared with a typical hull</dt><dd id="c-diff">+0&nbsp;°C</dd></div>
+        </dl>
+        <figcaption id="curve-cap">The steam's pressure over pure water at each temperature, from IAPWS-IF97, the standard formula of the International Association for the Properties of Water and Steam. The hull bursts where the curve crosses its line: the hull's strength plus the 1&nbsp;atm of air pushing from outside. Simplified: pure water, so this is a kernel with 14% moisture or more.</figcaption>
+      </figure>
+
+      <div class="read">
+        <p>Steam over water at 100&nbsp;°C pushes with 1&nbsp;atm, the same as the air outside. By 150&nbsp;°C it pushes with <span data-calc="p150">4.7</span>&nbsp;atm, and by 180&nbsp;°C with <span data-calc="p180">9.9</span>&nbsp;atm. Around the popping point it roughly doubles every 30&nbsp;°C.</p>
+        <p>So the hull's exact strength barely moves the popping temperature. Virot and Ponomarenko treated the hull as a <strong>pressure vessel</strong>, a closed shell built to hold pressure, and worked out from its thickness and the strength of hull material that it should fail when the steam pushes about 10&nbsp;atm harder than the air outside. Get that strength wrong by a factor of two, they note, and the predicted popping temperature moves by only about 15%.</p>
+        <p>Other estimates land close by. One team measured the steam pressure of heated popcorn grits in a sealed vessel and put the total pressure inside a kernel at the moment of popping at 110–120&nbsp;psi (pounds per square inch), or 7.5–8.2&nbsp;atm; counted the same way, with the outside air added, Virot and Ponomarenko's figure is about 11&nbsp;atm. The Popcorn Board quotes 135&nbsp;psi (9.2&nbsp;atm) without saying which way it counts. They differ a little but agree on the scale: roughly 7 to 11 times the air pressure around you, held in by a hull 0.16&nbsp;mm thick.</p>
+        <p>Not every hull is equally strong, which is why the kernels in the pan don't all go at the same instant. A 2005 model of popping in hot oil, by Byrd and Perona, gives each kernel its own critical pressure, the push at which its hull gives way. The game does the same.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ STAGE 4: FOAM -->
+    <section class="stage" id="stage-4" aria-labelledby="h-4">
+      <div class="read">
+        <p class="tag">Stage 4</p>
+        <h2 id="h-4">When the hull gives way, the starch turns to foam</h2>
+        <p>While the pressure builds, heat and water soften the starch into a jelly-like gel. Starch softened this way is called <strong>gelatinized</strong>.</p>
+        <p>When the hull splits, the pressure is released all at once. With the pressure gone, the superheated water boils all at once, and the steam it makes puffs the soft starch into a foam, which cools and sets as it spills out. The expansion stops when the pressure inside has fallen to the pressure of the air outside.</p>
+      </div>
+
+      <figure class="panel" aria-labelledby="size-cap">
+        <div class="panel-top"><p class="panel-name">Before · After</p></div>
+        <canvas id="sizes" role="img" aria-label="A kernel and a popped flake drawn to the same scale. The flake is about twice as wide as the kernel."></canvas>
+        <dl class="readouts readouts-4">
+          <div><dt>Radius</dt><dd>3.1 → 6.5&nbsp;mm</dd></div>
+          <div><dt>Volume</dt><dd>× 9.2</dd></div>
+          <div><dt>Density</dt><dd>1,300 → 160&nbsp;kg/m³</dd></div>
+          <div><dt>Mass</dt><dd>172 → 165&nbsp;mg</dd></div>
+        </dl>
+        <figcaption id="size-cap">Averages of 41 kernels measured before and after popping by Virot and Ponomarenko; density in kg/m³, kilograms per cubic metre. Drawn to scale, with the kernel simplified to a disc and the flake to a lumpy ball.</figcaption>
+      </figure>
+
+      <div class="read">
+        <p>The flake is about twice as wide as the kernel, so it takes up about nine times the space. Yet it weighs almost the same: 172&nbsp;mg before, 165&nbsp;mg after. Only about 4% of the mass is lost.</p>
+        <p>That's the whole trick. Popcorn is the same starch you started with, blown full of holes by the kernel's own water. The hull's part is to hold the steam back until it has built up enough push to do that.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ STAGE 5: JUMP -->
+    <section class="stage" id="stage-5" aria-labelledby="h-5">
+      <div class="read">
+        <p class="tag">Stage 5</p>
+        <h2 id="h-5">It jumps on a leg of starch</h2>
+        <p>Popcorn hops. You might guess that the jet of escaping steam launches it like a rocket. Filmed at high speed, over a few dozen ms (milliseconds, thousandths of a second), it does something stranger.</p>
+      </div>
+
+      <figure class="panel" aria-labelledby="slow-cap">
+        <div class="panel-top"><p class="panel-name">Replay · Slow motion</p><p class="panel-hud" id="slow-hud">Frame 0 · 0.0 ms</p></div>
+        <div class="slow-screen"><canvas id="slow" role="img" aria-label="Slow-motion side view of a kernel on a hot plate. Use the frame slider to step through the pop."></canvas></div>
+        <div class="slider-row">
+          <label for="slow-frame" class="ctl-label">Frame</label>
+          <input type="range" id="slow-frame" min="0" max="90" step="1" value="0">
+          <div class="slow-btns">
+            <button type="button" class="pbtn pbtn-square pbtn-ghost" id="slow-back" aria-label="Back one frame">◀</button>
+            <button type="button" class="pbtn pbtn-square pbtn-ghost" id="slow-fwd" aria-label="Forward one frame">▶</button>
+            <button type="button" class="pbtn pbtn-small" id="slow-play">Play</button>
+          </div>
+        </div>
+        <ol class="phases" id="phases">
+          <li data-f="0"><button type="button" class="phase-btn"><b>0&nbsp;ms</b> Hull splits</button></li>
+          <li data-f="20"><button type="button" class="phase-btn"><b>6.9&nbsp;ms</b> Foam bulges out</button></li>
+          <li data-f="40"><button type="button" class="phase-btn"><b>13.8&nbsp;ms</b> Leg squashed on the plate</button></li>
+          <li data-f="60"><button type="button" class="phase-btn"><b>20.7&nbsp;ms</b> Lift-off</button></li>
+        </ol>
+        <p class="slow-say" id="slow-say">The hull has just split along one side.</p>
+        <p class="visually-hidden" id="slow-live" aria-live="polite"></p>
+        <figcaption id="slow-cap">Drawn to the frame times Virot and Ponomarenko report for a kernel on a 350&nbsp;°C hot plate, filmed at 2,900 frames a second. The art and the flight path are ours, not traced from their film.</figcaption>
+      </figure>
+
+      <div class="read">
+        <p>Each frame of that film lasts about a third of a millisecond. First the hull splits and the foam starts to bulge out. By 13.8&nbsp;ms a stub of foam, which the researchers call a <strong>leg</strong>, has pushed against the plate and squashed. At about 20.7&nbsp;ms the leg springs back and the kernel takes off.</p>
+        <p>They saw no movement while steam was escaping: no rocket. The jump is small, about a centimetre high, with around 20&nbsp;µJ (microjoules, millionths of a joule) of energy. But the kernel accelerates at about 200&nbsp;m/s² (metres per second, every second), some 20 times the pull of gravity, and does a somersault on the way.</p>
+        <p>That puts popcorn between two kinds of jumpers, the authors point out. Exploding seed pods fling their seeds by cracking open, and animals jump by pushing off with springy legs. Popcorn cracks open like a seed pod, then jumps on a leg.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ STAGE 6: SOUND -->
+    <section class="stage" id="stage-6" aria-labelledby="h-6">
+      <div class="read">
+        <p class="tag">Stage 6</p>
+        <h2 id="h-6">The pop is probably steam escaping, not the shell cracking</h2>
+        <p>The same study also asked what exactly makes the “pop”. Pick your answer before you read on.</p>
+      </div>
+
+      <figure class="panel" aria-labelledby="sound-cap">
+        <div class="panel-top"><p class="panel-name">Quiz · Where's the pop?</p></div>
+        <div class="predict">
+          <p class="predict-q" id="sound-q">A kernel on a hot plate goes <em>pop</em>. Which part of popping makes that sound?</p>
+          <div class="choices" role="group" aria-labelledby="sound-q">
+            <button type="button" class="pbtn pbtn-choice" data-guess="crack">The hull cracking</button>
+            <button type="button" class="pbtn pbtn-choice" data-guess="land">The kernel hitting the plate</button>
+            <button type="button" class="pbtn pbtn-choice" data-guess="steam">Steam rushing out</button>
+          </div>
+        </div>
+        <p class="verdict" id="sound-verdict" aria-live="polite"></p>
+        <div class="reveal" id="sound-reveal" hidden>
+          <div class="chart" id="sound-chart"></div>
+          <div class="reveal-text">
+            <p>Virot and Ponomarenko put a microphone 30&nbsp;cm from a kernel and lined its recording up with a camera filming at 2,000 frames a second. The kernel's first opening made no sound at all. A second crack began 100&nbsp;ms later, and the pop started 6&nbsp;ms after that, lasting about 50&nbsp;ms with sharp bursts inside it.</p>
+            <p>The pop came before the kernel left the plate, so it isn't the landing. Most of the cracks they filmed made no sound, so it's probably not the cracking either. Their proposal is that the sudden release of steam sets the hollows inside the flake ringing, the same idea used to explain the pop of a champagne cork.</p>
+          </div>
+          <button type="button" class="pbtn pbtn-small" id="hear">Hear a pop</button>
+        </div>
+        <figcaption id="sound-cap">Timeline from the recording in Virot and Ponomarenko's Fig. 6. The sound trace is a sketch of where the pop and its bursts fall, not the recording itself. The pop you can play is made up in your browser from noise.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================ STAGE 7: OLD MAIDS -->
+    <section class="stage" id="stage-7" aria-labelledby="h-7">
+      <div class="read">
+        <p class="tag">Stage 7</p>
+        <h2 id="h-7">Why some kernels never pop</h2>
+        <p>Kernels left unpopped at the bottom of the bowl have an old-fashioned name, according to the Popcorn Board: “old maids”. Here are three ways a kernel ends up as one.</p>
+
+        <h3>Too dry: not enough push</h3>
+        <p>In a dry kernel, more of the water is clinging to the starch. Food scientists measure this with <strong>water activity</strong>: how hard the water in a food pushes to evaporate, compared with pure water. Water that clings pushes less, so a dry kernel builds less pressure at the same temperature and may never reach its hull's limit.</p>
+        <p>The Popcorn Board warns that losing 3 percentage points of moisture can make popcorn unpoppable. It advises storing kernels in an airtight container, and not in the fridge, which can dry them out. In the game, the stale bag holds kernels at about 10.5% moisture, and they need a hotter pan to pop.</p>
+      </div>
+
+      <figure class="panel" aria-labelledby="moist-cap">
+        <div class="panel-top"><p class="panel-name">Lab data · Moisture</p></div>
+        <div class="chart" id="moist-chart"></div>
+        <div class="slider-row">
+          <label for="moist" class="ctl-label">Water in kernel</label>
+          <input type="range" id="moist" min="10" max="20" step="2" value="14" aria-valuetext="14% water">
+          <output id="moist-out" for="moist">14%</output>
+        </div>
+        <p class="moist-say" id="moist-say"></p>
+        <figcaption id="moist-cap">Measured averages for four popcorn hybrids (varieties bred by crossing two parent lines) popped in oil at six moisture levels (Srdić and colleagues, 2018). Popcorn volume is the volume of popped corn per gram of kernels, in cm³ (cubic centimetres). These are lab measurements, not the model.</figcaption>
+      </figure>
+
+      <div class="read">
+        <p>The measurements are gentler on dryness than the Board's warning. In that study, kernels dried to 10% mostly still popped, with only 3.17% left over, but they made less than half the volume of popcorn. Too much water was worse: at 20%, 21.79% stayed unpopped.</p>
+        <p>Popcorn researchers explain the wet side this way: extra water softens the hull, so it cracks too early. The game doesn't model this.</p>
+
+        <h3>A leaky hull: the steam seeps out</h3>
+        <p>Kernels that lose moisture while they heat are more likely to end up as old maids. In a 2005 study, varieties with fewer unpopped kernels had hulls that showed more of a heat-driven change in their cellulose. The authors concluded that cellulose forming more ordered, crystalline structures in the hot, wet hull helps it hold the moisture in.</p>
+        <p>A clean cut isn't always fatal, though. When researchers sliced kernels about 2&nbsp;mm deep with a razor, every one still popped, just faster and 9–48% smaller. In the game's leaky bag, 24 of the 40 kernels have leaky hulls, and heating them fast saves more of them.</p>
+
+        <h3>Too slow: the hull gives up quietly</h3>
+        <p>Kernels warmed gently, starting from low heat, can have their hulls soften and crack, so the moisture seeps out instead of bursting out, one research team reports. Its advice is to heat popcorn fast.</p>
+        <p>In the game, try burner 3. The pan only reaches 170&nbsp;°C, just under where a typical kernel pops, and few kernels make it.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ CONTINUE? -->
+    <section class="continue" id="questions" aria-labelledby="h-q">
+      <div class="continue-inner">
+        <p class="tag tag-dark">Continue?</p>
+        <h2 id="h-q">Questions people ask next</h2>
+
+        <div class="qgrid">
+          <article class="q">
+            <h3>Why doesn't ordinary corn pop?</h3>
+            <p>Of the four common kinds of corn (sweet, dent, flint and popcorn), only popcorn really pops. Other dried corn may burst open slightly when heated, or make a few small flakes. The difference the Popcorn Board points to is the hull: popcorn's is thicker, so pressure can build until it bursts.</p>
+          </article>
+
+          <article class="q q-shapes">
+            <h3>Butterfly or mushroom?</h3>
+            <div class="shape-fig">
+              <canvas id="shapes" role="img" aria-label="Two popped flakes in pixel art: a butterfly flake with irregular wings on the left, and a round mushroom flake on the right."></canvas>
+              <p class="shape-cap" aria-hidden="true"><span>Butterfly</span><span>Mushroom</span></p>
+            </div>
+            <p>Popcorn comes in two basic shapes. Butterfly flakes have big, irregular wings: light and crisp, but fragile. Mushroom flakes are round balls with a rough surface, sturdy enough to stir in flavourings or coatings.</p>
+            <p>Even one variety makes a mix. Sorting the flakes of one butterfly-type hybrid, researchers found 71% had expanded in two directions, 12% in several and 9% in only one. A 2026 study comparing two hybrids linked the shape to kernel shape and starch together, rather than to any single cause.</p>
+          </article>
+
+          <article class="q">
+            <h3>When should I take the pan off the heat?</h3>
+            <p>The Popcorn Board's rule is to wait, once the popping slows, until you can count 2 seconds between pops. It puts the best pan temperature at 400–460&nbsp;°F (degrees Fahrenheit), which is 204–238&nbsp;°C, and says oil burns at 500&nbsp;°F (260&nbsp;°C). Those are the sweet zone and the smoke line on the game's thermometer.</p>
+          </article>
+
+          <article class="q">
+            <h3>Can you make bigger popcorn?</h3>
+            <p>The foam keeps growing until the pressure inside falls to the pressure outside, so a lower outside pressure should mean bigger flakes. Quinn, Hong and Both tried it in a pot with some of the air pumped out. The flakes came out significantly bigger on average.</p>
+          </article>
+
+          <article class="q">
+            <h3>Is there hull-less popcorn?</h3>
+            <p>No. Every popcorn needs a hull to pop. Some varieties are bred so that the hull shatters into small pieces when it pops, which makes them look hull-less.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SOURCES -->
+    <section class="sources" id="sources" aria-labelledby="h-src">
+      <div class="read">
+        <p class="tag">Credits</p>
+        <h2 id="h-src">Sources</h2>
+        <ol class="src">
+          <li>E. Virot &amp; A. Ponomarenko, “Popcorn: critical temperature, jump and sound,” <i>Journal of the Royal Society Interface</i> 12, 20141247 (2015). <a href="https://doi.org/10.1098/rsif.2014.1247">doi:10.1098/rsif.2014.1247</a></li>
+          <li>J. E. Byrd &amp; M. J. Perona, “Kinetics of popping of popcorn,” <i>Cereal Chemistry</i> 82, 53–59 (2005). <a href="https://doi.org/10.1094/CC-82-0053">doi:10.1094/CC-82-0053</a></li>
+          <li>T. H. Roshdy, K. Hayakawa &amp; H. Daun, “Time and temperature parameters of corn popping,” <i>Journal of Food Science</i> 49, 1412–1414 (1984). <a href="https://doi.org/10.1111/j.1365-2621.1984.tb12810.x">doi:10.1111/j.1365-2621.1984.tb12810.x</a></li>
+          <li>J. Wu &amp; H. G. Schwartzberg, “Determination of vapor pressure in vapor-induced puffing,” <i>AIChE Journal</i> 40, 160–165 (1994). <a href="https://doi.org/10.1002/aic.690400118">doi:10.1002/aic.690400118</a></li>
+          <li>D. C. Hong &amp; J. A. Both, “Controlling the size of popcorn,” <i>Physica A</i> 289, 557–560 (2001). <a href="https://doi.org/10.1016/S0378-4371%2800%2900542-2">doi:10.1016/S0378-4371(00)00542-2</a></li>
+          <li>P. V. Quinn, D. C. Hong &amp; J. A. Both, “Increasing the size of a piece of popcorn,” <i>Physica A</i> 353, 637–648 (2005). <a href="https://doi.org/10.1016/j.physa.2005.02.013">doi:10.1016/j.physa.2005.02.013</a></li>
+          <li>A. S. Tandjung et al., “Role of the pericarp cellulose matrix as a moisture barrier in microwaveable popcorn,” <i>Biomacromolecules</i> 6, 1654–1660 (2005). <a href="https://doi.org/10.1021/bm049220l">doi:10.1021/bm049220l</a></li>
+          <li>J. Srdić et al., “The influence of moisture content on popping traits in popcorn,” <i>Journal on Processing and Energy in Agriculture</i> 22, 184–187 (2018). <a href="https://doi.org/10.5937/jpea1804184s">doi:10.5937/jpea1804184s</a></li>
+          <li>V. Singh et al., “Effect of kernel size, location, and type of damage on popping characteristics of popcorn,” <i>Cereal Chemistry</i> 74, 672–675 (1997). <a href="https://doi.org/10.1094/CCHEM.1997.74.5.672">doi:10.1094/CCHEM.1997.74.5.672</a></li>
+          <li>J. C. Sweley, D. J. Rose &amp; D. S. Jackson, “Composition and sensory evaluation of popcorn flake polymorphisms for a select butterfly-type hybrid,” <i>Cereal Chemistry</i> 88, 321–327 (2011). <a href="https://doi.org/10.1094/CCHEM-09-10-0129">doi:10.1094/CCHEM-09-10-0129</a></li>
+          <li>Ma et al., “Starch characteristics of popcorn endosperms with different flake patterns,” <i>Journal of Food Science</i> 91 (2026). <a href="https://doi.org/10.1111/1750-3841.71540">doi:10.1111/1750-3841.71540</a></li>
+          <li>IAPWS, “Revised release on the IAPWS Industrial Formulation 1997 for the thermodynamic properties of water and steam” (R7-97, 2012), saturation-pressure equation. <a href="https://iapws.org/technical-guidance/release/IF97-Rev">iapws.org</a></li>
+          <li>US Food and Drug Administration, “Water activity (aw) in foods,” Inspection Technical Guide 39 (1984). <a href="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-technical-guides/water-activity-aw-foods">fda.gov</a></li>
+          <li>The Popcorn Board, “What makes popcorn pop?”, “Preparing perfect popcorn”, “Corny facts”, “From seed to snack”, “Different types of corn” and “FAQs”. <a href="https://www.popcorn.org/All-About-Popcorn/What-Makes-Popcorn-Pop">popcorn.org</a>, <a href="https://www.popcorn.org/Recipes/Preparing-Perfect-Popcorn">preparing</a>, <a href="https://www.popcorn.org/All-About-Popcorn/Corny-Facts">facts</a></li>
+          <li>NIST, <i>Guide for the Use of the International System of Units</i> (SP 811), Appendix B.8: conversion factors for atm, bar and psi. <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8">nist.gov</a></li>
+        </ol>
+        <p class="src-note">Every claim on this page is listed with its source in <a href="FACTS.md">FACTS.md</a>. Several papers were read as abstracts only, and the page claims nothing beyond them.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="read">
+      <p class="foot-big">Game over. Thanks for playing.</p>
+      <p class="foot-stages">Stages cleared: <b id="foot-n">0</b>/7</p>
+      <p>Explainer 11 of 50. Plain HTML, CSS and JavaScript, with every sprite drawn in code. Steam pressures and the pan game are computed in your browser from the IAPWS-IF97 formula and the model described under the game; the measurements quoted come from the sources above. Fonts: Press Start 2P and Space Grotesk.</p>
+    </div>
+  </footer>
+
+  <script src="model.js"></script>
+  <script src="sprites.js"></script>
+  <script src="stage.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>
